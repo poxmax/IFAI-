@@ -5,6 +5,7 @@
   const $ = id => document.getElementById(id);
   const config = window.IFAI_CONFIG || {};
   const MB = 1024 * 1024;
+  const PESADO = 'El PDF pesa más de 50 MB, el máximo del plan gratuito. Súbelo a Google Drive y pega aquí abajo su enlace.';
   const IMAGENES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
   if (!window.supabase || !config.url || !config.key) {
@@ -87,6 +88,18 @@
     const ruta = `${crypto.randomUUID()}.${extension}`; // nunca se usa el nombre original
     await exigir(bd.storage.from(deposito).upload(ruta, archivo, { contentType: tipo }));
     return ruta;
+  }
+
+  // Acepta las formas habituales de un enlace a un archivo de Drive y devuelve la que guarda la base de datos.
+  function enlaceDrive(t) {
+    let u = null;
+    try { u = new URL(t); } catch { /* no es una dirección */ }
+    const deDrive = u?.protocol === 'https:' && u.hostname === 'drive.google.com';
+    if (deDrive && /\/folders\//.test(u.pathname)) throw new Error('Ese enlace es de una carpeta. Copia el enlace del libro, no el de la carpeta.');
+    const id = deDrive && (u.pathname.match(/\/file(?:\/u\/\d+)?\/d\/([\w-]+)/)?.[1] || u.searchParams.get('id'));
+    if (!id || !/^[\w-]+$/.test(id)) throw new Error('El enlace no es de un archivo de Google Drive. Debe empezar con https://drive.google.com/file/d/');
+    const clave = u.searchParams.get('resourcekey');
+    return `https://drive.google.com/file/d/${id}/view${clave ? `?resourcekey=${encodeURIComponent(clave)}` : ''}`;
   }
 
   // Devuelve una advertencia si el archivo no se pudo borrar, para que no quede huérfano sin saberlo.
@@ -205,8 +218,15 @@
           alternar('books', l, cargarLibros),
           eliminar('books', l, 'libros', l.storage_path, cargarLibros),
         ])));
-      if (!suyos.length) lista.append(crear('li', 'vacio', 'Sin libros.'));
-      grupo.append(crear('h2', '', c.name), lista);
+      if (!suyos.length) lista.append(crear('li', 'vacio', 'Todavía no hay libros.'));
+      const agregar = crear('button', 'boton principal', '+ Agregar libro');
+      agregar.type = 'button';
+      agregar.setAttribute('aria-label', `Agregar libro a ${c.name}`);
+      agregar.addEventListener('click', () => editarLibro(null, c));
+      const titulo = crear('div', 'titulo');
+      titulo.append(crear('h2', '', `${c.name} (${suyos.length})`), agregar);
+      grupo.id = `libros-${c.id}`;
+      grupo.append(titulo, lista);
       return grupo;
     }));
   }
@@ -289,12 +309,19 @@
     if (n?.image_path) actual.querySelector('img').src = bd.storage.from('noticias').getPublicUrl(n.image_path).data.publicUrl;
   }
 
-  function editarLibro(l) {
+  // l: libro que se edita, o null para agregar uno a la carrera indicada.
+  function editarLibro(l, carrera) {
     const form = $('libro-form');
-    abrirFormulario(form, l ? 'Editar libro' : 'Nuevo libro', l, ['title', 'description', 'career_id']);
-    form.elements.archivo.required = !l;
-    $('libro-archivo-nota').textContent = !l ? '' : l.storage_path
-      ? 'Ya tiene un PDF. Elige otro solo si quieres reemplazarlo.'
+    abrirFormulario(form, l ? 'Editar libro' : `Agregar libro a ${carrera.name}`, l, ['title', 'description', 'career_id']);
+    $('libro-carrera').hidden = !l;
+    if (!l) {
+      form.elements.career_id.value = carrera.id;
+      form.elements.published.checked = true;
+    }
+    form.elements.enlace.value = l?.external_url || '';
+    $('libro-pesado').textContent = '';
+    $('libro-archivo-nota').textContent = !l ? 'Basta con uno de los dos: el PDF o el enlace.' : l.storage_path
+      ? 'Ya tiene un PDF. Elige otro o pega un enlace solo si quieres reemplazarlo.'
       : 'Usa un enlace de Google Drive. Si eliges un PDF, lo reemplazará.';
   }
 
@@ -329,7 +356,7 @@
     hacer(async () => {
       const archivo = form.elements.archivo.files[0];
       if (archivo) {
-        if (archivo.size > 50 * MB) throw new Error('El PDF supera los 50 MB, el máximo del plan gratuito. Comprímelo e inténtalo de nuevo.');
+        if (archivo.size > 50 * MB) throw new Error(PESADO);
         if (await archivo.slice(0, 5).text() !== '%PDF-') throw new Error('El archivo elegido no es un PDF válido.');
       }
       if (!texto(form, 'title')) throw new Error('Escribe un título.');
@@ -340,19 +367,29 @@
       if (editando?.career_id !== fila.career_id) { // nuevo en la carrera: va al final
         fila.sort_order = 1 + Math.max(0, ...libros.filter(l => l.career_id === fila.career_id).map(l => l.sort_order));
       }
+      const pegado = texto(form, 'enlace');
+      const enlaceNuevo = pegado && pegado !== editando?.external_url ? enlaceDrive(pegado) : '';
+      if (archivo && enlaceNuevo) throw new Error('Elige solo uno: el PDF o el enlace de Google Drive.');
+      if (!archivo && !pegado && !editando?.storage_path) throw new Error('Elige un PDF o pega el enlace de Google Drive.');
       if (archivo) fila.external_url = null;
+      if (enlaceNuevo) fila.external_url = enlaceNuevo;
       const advertencia = await guardarConArchivo({
         tabla: 'books', deposito: 'libros', columna: 'storage_path',
-        archivo, extension: 'pdf', tipo: 'application/pdf', fila,
+        archivo, extension: 'pdf', tipo: 'application/pdf', fila, quitar: !!enlaceNuevo,
       });
       cerrarFormularios();
       await cargarLibros();
+      $(`libros-${fila.career_id}`).scrollIntoView({ block: 'start' });
       return 'Libro guardado.' + advertencia;
     }, $('panel'));
   });
 
+  $('libro-form').elements.archivo.addEventListener('change', e => {
+    const pesado = e.target.files[0]?.size > 50 * MB;
+    $('libro-pesado').textContent = pesado ? PESADO : '';
+    if (pesado) e.target.value = ''; // así basta con pegar el enlace
+  });
   $('noticia-nueva').addEventListener('click', () => editarNoticia(null));
-  $('libro-nuevo').addEventListener('click', () => editarLibro(null));
   $('solicitudes-actualizar').addEventListener('click', () => hacer(async () => {
     await cargarSolicitudes();
     return 'Lista actualizada.';

@@ -38,7 +38,7 @@ textarea{resize:vertical}
 .aviso:empty{display:none}
 .aviso.general{position:sticky;top:0;z-index:5;margin:1rem clamp(1rem,4vw,3rem) 0;padding:.7rem 1rem;border:1px solid var(--linea);border-radius:.5rem;background:#0a1833}
 
-.grupo{display:grid;gap:.6rem;margin-bottom:1.8rem}
+.grupo{display:grid;gap:.6rem;margin-bottom:1.8rem;scroll-margin-top:5rem}
 .grupo h2{color:#8bdfff;font-size:1.05rem}
 .lista{display:grid;gap:.6rem;padding:0;list-style:none}
 .elemento{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem;padding:.9rem 1rem;border:1px solid var(--linea);border-radius:.6rem .1rem .6rem .1rem;background:rgba(12,29,66,.52)}
