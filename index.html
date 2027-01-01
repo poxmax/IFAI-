@@ -824,22 +824,22 @@ header#top .sheet{z-index:55}
             <p class="info-eyebrow">TU PRÓXIMO PASO</p>
             <h1 id="title-${career.slug}">${career.name}</h1>
             <p class="career-intro">Revisa el folleto y, si deseas iniciar tu consulta de inscripción, completa el formulario.</p>
-            <form class="career-register-form" data-career="${career.name}">
+            <form class="career-register-form" data-career="${career.name}" data-slug="${career.slug}">
               <label>Nombre completo
                 <input name="nombre" type="text" autocomplete="name" maxlength="100" required placeholder="Escribe tu nombre">
               </label>
               <label>Celular o WhatsApp
                 <input name="celular" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="Tu número de contacto">
               </label>
-              <label>Correo electrónico <span>(opcional)</span>
-                <input name="correo" type="email" autocomplete="email" maxlength="120" placeholder="nombre@correo.com">
+              <label>Correo electrónico
+                <input name="correo" type="email" autocomplete="email" maxlength="120" required pattern=".+@.+[.].+" title="Escribe tu correo completo, por ejemplo nombre@correo.com" placeholder="nombre@correo.com">
               </label>
               <label class="career-consent"><input name="adulto" type="checkbox" required><span>Si soy menor de edad, revisé esta solicitud con mi madre, padre o tutor y tengo su autorización.</span></label>
-              <label class="career-consent"><input name="privacidad" type="checkbox" required><span>Autorizo que mi nombre y contacto se compartan con IFAI por WhatsApp para responder esta consulta.</span></label>
+              <label class="career-consent"><input name="privacidad" type="checkbox" required><span>Autorizo que IFAI guarde mi nombre, mi correo y la carrera elegida, y que mi nombre y contacto se compartan por WhatsApp para responder esta consulta.</span></label>
               <button class="career-submit" type="submit">Preparar solicitud por WhatsApp <span aria-hidden="true">↗</span></button>
               <p class="career-form-status" role="status" aria-live="polite"></p>
               <a class="career-whatsapp-fallback" hidden target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
-              <p class="career-form-note">El mensaje se abrirá para que lo revises. La solicitud solo se envía cuando tú la confirmas en WhatsApp. Esta página no guarda tus datos.</p>
+              <p class="career-form-note">El mensaje se abrirá para que lo revises. Solo se envía cuando tú lo confirmas en WhatsApp. Al pulsar el botón, IFAI guarda tu nombre, tu correo y la carrera elegida para gestionar tu inscripción.</p>
             </form>
           </div>
         </div>
@@ -859,12 +859,14 @@ header#top .sheet{z-index:55}
       "",
       `Nombre: ${data.get("nombre")}`,
       `Celular: ${data.get("celular")}`,
-      `Correo: ${data.get("correo") || "No indicado"}`
+      `Correo: ${data.get("correo")}`
     ];
     const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(lines.join("\n"))}`;
     const fallback = form.querySelector(".career-whatsapp-fallback");
     fallback.href = url;
     const status = form.querySelector(".career-form-status");
+    IFAI.solicitar(data.get("nombre"), data.get("correo"), form.dataset.slug)
+      .then(text => { status.textContent += " " + text; });
     const opened = window.open(url, "_blank");
     if (opened) opened.opener = null;
     if (!opened) {
