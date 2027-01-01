@@ -1,0 +1,55 @@
+/* IFAI · Panel de administración */
+:root{--bg:#030817;--blue:#1F6BFF;--cyan:#38B6FF;--ice:#EAF2FF;--texto:#b6c5e0;--linea:rgba(104,160,255,.28);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{min-height:100vh;background:radial-gradient(70% 45% at 90% 0,rgba(31,107,255,.22),transparent 70%) no-repeat,var(--bg);color:var(--ice);font:400 1rem/1.5 Outfit,system-ui,sans-serif}
+:focus-visible{outline:2px solid #83dcff;outline-offset:3px}
+h1{font-size:1.8rem;font-weight:600;line-height:1.15}
+h2{font-size:1.3rem;font-weight:600}
+.marca{color:var(--texto);font-size:.9rem}.marca b{margin-right:.4rem;color:#fff;font-size:1.35rem;font-weight:800}
+
+.acceso{min-height:100vh;display:grid;place-items:center;padding:1.25rem}
+.acceso .tarjeta{width:min(100%,25rem)}
+.tarjeta{display:grid;gap:1.1rem;padding:clamp(1.2rem,4vw,2rem);border:1px solid var(--linea);border-radius:1rem .15rem 1rem .15rem;background:linear-gradient(145deg,#0c1b3e,#050c1f 85%)}
+label{display:grid;gap:.4rem;color:#dce8fb;font-size:.9rem;font-weight:500}
+label small,.nota{color:#92a5c4;font-size:.82rem;font-weight:400}
+input:not([type=checkbox]),textarea,select{width:100%;min-height:2.9rem;padding:.65rem .8rem;border:1px solid rgba(102,154,235,.4);border-radius:.4rem .4rem .4rem .1rem;color:#f4f8ff;background:#030918;font:400 1rem Outfit,system-ui,sans-serif}
+textarea{resize:vertical}
+.casilla{display:flex;align-items:center;gap:.6rem;cursor:pointer}
+.casilla input{width:1.2rem;height:1.2rem;accent-color:var(--cyan)}
+.imagen-actual{display:grid;gap:.6rem}.imagen-actual img{max-width:16rem;width:100%;border-radius:.4rem}
+
+.boton{min-height:2.7rem;padding:.5rem 1.1rem;border:1px solid rgba(56,182,255,.45);border-radius:.6rem .6rem .6rem .15rem;color:#eaf2ff;background:rgba(14,36,78,.7);font:600 .9rem Outfit,system-ui,sans-serif;cursor:pointer}
+.boton:hover:not(:disabled){border-color:#79d4ff;background:rgba(31,107,255,.3)}
+.boton:disabled{opacity:.45;cursor:not-allowed}
+.boton.principal{border-color:#7ddaff;background:linear-gradient(120deg,#226aff,#1248bd)}
+.boton.peligro{border-color:#ff9ba6;background:#7d1d2b}
+.boton.flecha{min-width:2.7rem;padding:.5rem}
+.acciones{display:flex;flex-wrap:wrap;gap:.5rem}
+
+.barra{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem clamp(1rem,4vw,3rem);border-bottom:1px solid var(--linea)}
+.pestanas{display:flex;gap:.4rem;padding:1rem clamp(1rem,4vw,3rem) 0}
+.pestanas button{flex:0 1 auto;padding:.7rem 1rem;border:0;border-bottom:2px solid transparent;color:var(--texto);background:none;font:600 .95rem Outfit,system-ui,sans-serif;cursor:pointer}
+.pestanas button[aria-pressed=true]{border-color:var(--cyan);color:#fff}
+#panel main{display:block;width:min(100%,64rem);padding:1.4rem clamp(1rem,4vw,3rem) 4rem}
+#panel section{display:grid;gap:1.2rem}
+.titulo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem}
+.aviso{color:#8edaff;font-size:.92rem}.aviso.error{color:#ffb3bc}
+.aviso:empty{display:none}
+.aviso.general{position:sticky;top:0;z-index:5;margin:1rem clamp(1rem,4vw,3rem) 0;padding:.7rem 1rem;border:1px solid var(--linea);border-radius:.5rem;background:#0a1833}
+
+.grupo{display:grid;gap:.6rem;margin-bottom:1.8rem}
+.grupo h2{color:#8bdfff;font-size:1.05rem}
+.lista{display:grid;gap:.6rem;padding:0;list-style:none}
+.elemento{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem;padding:.9rem 1rem;border:1px solid var(--linea);border-radius:.6rem .1rem .6rem .1rem;background:rgba(12,29,66,.52)}
+.elemento>div:first-child{flex:1 1 16rem;min-width:0;overflow-wrap:anywhere}
+.elemento p{color:var(--texto);font-size:.85rem}
+.estado{display:inline-block;margin-right:.5rem;padding:.05rem .55rem;border:1px solid #6f84a8;border-radius:99px;color:#c2cfe6;font-size:.75rem}
+.estado.si{border-color:#38b6ff;color:#8bdfff}
+.vacio{color:var(--texto)}
+
+dialog{width:min(92vw,26rem);margin:auto;padding:1.5rem;border:1px solid rgba(100,197,255,.57);border-radius:1rem .15rem 1rem .15rem;color:var(--ice);background:#0a1631}
+dialog::backdrop{background:rgba(1,5,16,.78)}
+dialog form{display:grid;gap:1.2rem}dialog .acciones{justify-content:flex-end}
+
+@media(max-width:600px){.pestanas button{flex:1;padding-inline:.4rem;font-size:.88rem}.elemento .acciones{width:100%}.elemento .boton{flex:1 1 auto}.elemento .boton.flecha{flex:0 0 2.7rem}}
