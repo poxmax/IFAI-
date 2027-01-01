@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Administración | IFAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+
+<main class="acceso" id="acceso">
+ <form class="tarjeta" id="acceso-form">
+  <p class="marca"><b>IFAI</b> Administración</p>
+  <h1>Iniciar sesión</h1>
+  <label>Correo electrónico<input id="acceso-correo" type="email" autocomplete="username" required></label>
+  <label>Contraseña<input id="acceso-clave" type="password" autocomplete="current-password" required></label>
+  <button class="boton principal" type="submit">Ingresar</button>
+  <p class="aviso error" id="acceso-aviso" role="alert"></p>
+ </form>
+</main>
+
+<div id="panel" hidden>
+ <header class="barra">
+  <p class="marca"><b>IFAI</b> Administración</p>
+  <button class="boton" type="button" id="salir">Cerrar sesión</button>
+ </header>
+ <nav class="pestanas" aria-label="Apartados">
+  <button type="button" data-apartado="noticias" aria-pressed="true">Administrar noticias</button>
+  <button type="button" data-apartado="libros" aria-pressed="false">Administrar libros</button>
+ </nav>
+ <p class="aviso general" id="aviso" role="status" aria-live="polite"></p>
+
+ <main>
+  <section id="noticias" aria-label="Administrar noticias">
+   <div class="titulo"><h1>Noticias</h1><button class="boton principal" type="button" id="noticia-nueva">Nueva noticia</button></div>
+   <form class="tarjeta" id="noticia-form" hidden>
+    <h2></h2>
+    <label>Título<input name="title" maxlength="200" required></label>
+    <label>Descripción breve<textarea name="summary" rows="2" maxlength="500"></textarea></label>
+    <label>Contenido completo<textarea name="content" rows="8" maxlength="20000"></textarea></label>
+    <label>Fecha<input name="published_at" type="date" required></label>
+    <label>Imagen <small>JPG, PNG o WebP, hasta 5 MB</small><input name="archivo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+    <div class="imagen-actual" hidden><img alt="Imagen actual de la noticia"><label class="casilla"><input name="quitar" type="checkbox"> Quitar esta imagen</label></div>
+    <label class="casilla"><input name="published" type="checkbox"> Publicada: visible en la página</label>
+    <div class="acciones"><button class="boton principal" type="submit">Guardar</button><button class="boton" type="button" data-cancelar>Cancelar</button></div>
+   </form>
+   <ul class="lista" id="noticias-lista"></ul>
+  </section>
+
+  <section id="libros" aria-label="Administrar libros" hidden>
+   <div class="titulo"><h1>Libros</h1><button class="boton principal" type="button" id="libro-nuevo">Nuevo libro</button></div>
+   <form class="tarjeta" id="libro-form" hidden>
+    <h2></h2>
+    <label>Título<input name="title" maxlength="200" required></label>
+    <label>Descripción<textarea name="description" rows="3" maxlength="2000"></textarea></label>
+    <label>Carrera<select name="career_id" required></select></label>
+    <label>Archivo PDF <small>hasta 50 MB</small><input name="archivo" type="file" accept="application/pdf,.pdf"></label>
+    <p class="nota" id="libro-archivo-nota"></p>
+    <label class="casilla"><input name="published" type="checkbox"> Publicado: visible para los estudiantes de la carrera</label>
+    <div class="acciones"><button class="boton principal" type="submit">Guardar</button><button class="boton" type="button" data-cancelar>Cancelar</button></div>
+   </form>
+   <div id="libros-lista"></div>
+  </section>
+ </main>
+</div>
+
+<dialog id="confirmar" aria-labelledby="confirmar-texto">
+ <form method="dialog">
+  <p id="confirmar-texto"></p>
+  <div class="acciones"><button class="boton" value="no" autofocus>Cancelar</button><button class="boton peligro" value="si">Eliminar</button></div>
+ </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/admin.js"></script>
+</body>
+</html>
