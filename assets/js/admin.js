@@ -1,4 +1,4 @@
-// IFAI · Panel del dueño: solo noticias y libros.
+// IFAI · Panel del dueño: noticias, libros y solicitudes de inscripción.
 // Ocultar el panel no es la protección: las reglas RLS de Supabase rechazan
 // cualquier cambio de una cuenta que no esté en admin_users.
 (() => {
@@ -72,8 +72,9 @@
     }
   }
 
-  function confirmar(texto) {
+  function confirmar(texto, accion = 'Eliminar') {
     const d = $('confirmar');
+    $('confirmar-si').textContent = accion;
     $('confirmar-texto').textContent = texto;
     d.returnValue = 'no';
     d.showModal();
@@ -122,11 +123,13 @@
 
   // ── Listas ──
 
+  // publicado: true, false, o null si el elemento no se publica.
   function elemento(titulo, detalle, publicado, acciones) {
     const li = crear('li', 'elemento');
     const info = crear('div');
     const linea = crear('p');
-    linea.append(crear('span', publicado ? 'estado si' : 'estado', publicado ? 'Publicado' : 'Sin publicar'), detalle);
+    if (publicado !== null) linea.append(crear('span', publicado ? 'estado si' : 'estado', publicado ? 'Publicado' : 'Sin publicar'));
+    linea.append(detalle);
     info.append(crear('b', '', titulo), linea);
     const botones = crear('div', 'acciones');
     for (const a of acciones) {
@@ -204,6 +207,54 @@
         ])));
       if (!suyos.length) lista.append(crear('li', 'vacio', 'Sin libros.'));
       grupo.append(crear('h2', '', c.name), lista);
+      return grupo;
+    }));
+  }
+
+  // ── Solicitudes ──
+
+  async function aceptar(s, carrera) {
+    const llamar = cambiar => exigir(bd.rpc('aceptar_solicitud', { p_id: s.id, p_cambiar: cambiar }));
+    let r = null;
+    await hacer(async () => {
+      r = await llamar(false);
+      if (r.estado === 'confirmar') return '';
+      await cargarSolicitudes();
+      return r.estado === 'ok' ? `${s.email} ya puede entrar a la biblioteca de ${carrera}.` : 'Esa solicitud ya no existe.';
+    }, $('panel'));
+    if (r?.estado !== 'confirmar') return;
+    const motivo = r.activo ? `ya es estudiante de ${r.carrera}` : 'es de un estudiante desactivado';
+    if (!await confirmar(`El correo ${s.email} ${motivo}. ¿Darle acceso a ${carrera}? Solo verá los libros de ${carrera}.`, 'Dar acceso')) return;
+    hacer(async () => {
+      await llamar(true);
+      await cargarSolicitudes();
+      return `${s.email} ahora es estudiante de ${carrera}.`;
+    }, $('panel'));
+  }
+
+  async function rechazar(s) {
+    if (!await confirmar(`¿Eliminar la solicitud de ${s.name}? Esta acción no se puede deshacer.`)) return;
+    hacer(async () => {
+      await exigirFila(bd.from('applications').delete().eq('id', s.id).select('id'));
+      await cargarSolicitudes();
+      return 'Solicitud eliminada.';
+    }, $('panel'));
+  }
+
+  async function cargarSolicitudes() {
+    const filas = await exigir(bd.from('applications').select('*').order('created_at', { ascending: false }));
+    $('solicitudes-total').textContent = filas.length ? `(${filas.length})` : '';
+    $('solicitudes-lista').replaceChildren(...carreras.map(c => {
+      const suyas = filas.filter(s => s.career_id === c.id);
+      const grupo = crear('div', 'grupo');
+      const lista = crear('ul', 'lista');
+      lista.append(...suyas.map(s => elemento(
+        s.name, `${s.email} · ${new Date(s.created_at).toLocaleDateString('es-BO')}`, null, [
+          { texto: 'Aceptar', clase: 'boton principal', al: () => aceptar(s, c.name) },
+          { texto: 'Eliminar', clase: 'boton peligro', al: () => rechazar(s) },
+        ])));
+      if (!suyas.length) lista.append(crear('li', 'vacio', 'Sin solicitudes.'));
+      grupo.append(crear('h2', '', `${c.name} (${suyas.length})`), lista);
       return grupo;
     }));
   }
@@ -302,6 +353,10 @@
 
   $('noticia-nueva').addEventListener('click', () => editarNoticia(null));
   $('libro-nuevo').addEventListener('click', () => editarLibro(null));
+  $('solicitudes-actualizar').addEventListener('click', () => hacer(async () => {
+    await cargarSolicitudes();
+    return 'Lista actualizada.';
+  }, $('panel')));
   document.querySelectorAll('[data-cancelar]').forEach(b => b.addEventListener('click', () => { cerrarFormularios(); avisar(''); }));
   document.querySelectorAll('[data-apartado]').forEach(b => b.addEventListener('click', () => {
     cerrarFormularios();
@@ -318,6 +373,8 @@
     cerrarFormularios();
     $('noticias-lista').replaceChildren();
     $('libros-lista').replaceChildren();
+    $('solicitudes-lista').replaceChildren();
+    $('solicitudes-total').textContent = '';
     $('panel').hidden = true;
     $('acceso').hidden = false;
     $('acceso-aviso').textContent = motivo;
@@ -332,7 +389,7 @@
     carreras = await exigir(bd.from('careers').select('id,name').order('name'));
     const selector = $('libro-form').elements.career_id;
     selector.replaceChildren(new Option('Elige una carrera', ''), ...carreras.map(c => new Option(c.name, c.id)));
-    await Promise.all([cargarNoticias(), cargarLibros()]);
+    await Promise.all([cargarNoticias(), cargarLibros(), cargarSolicitudes()]);
     avisar('');
     $('acceso').hidden = true;
     $('panel').hidden = false;

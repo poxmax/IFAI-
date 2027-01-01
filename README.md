@@ -14,7 +14,7 @@ Sigue el orden: la página nueva necesita que Supabase ya esté listo.
 1. Entra a https://supabase.com/dashboard y abre el proyecto **IFAI**.
 2. Menú izquierdo: **SQL Editor** > **New query**.
 3. Pega todo el contenido de `supabase/migrations/20261231000001_esquema_y_seguridad.sql` y pulsa **Run**.
-4. Abre otra consulta, pega `supabase/migrations/20261231000002_carreras_y_catalogo.sql` y pulsa **Run**.
+4. Abre otra consulta, pega `supabase/migrations/20261231000002_carreras_y_catalogo.sql` y pulsa **Run**. Haz lo mismo con `20270101000003_solicitudes.sql`.
    Debe mostrar medicina 4, derecho 4, odontologia 3, enfermeria 1.
 
 Si el editor avisa de que la consulta es «destructiva», es por los `revoke` y el `delete` internos. El proyecto está vacío, así que puedes confirmar.
@@ -42,6 +42,8 @@ No hay que copiar ninguna clave: Supabase se las da a la función.
    Aunque alguien se registrara no tendría permisos, pero así ni siquiera puede crear una cuenta.
 
 ### 4. Registrar estudiantes
+
+Lo habitual es aceptar las solicitudes en `/admin/` > **Solicitudes**: llegan de los formularios de cada carrera. Para cargar una lista:
 
 En **SQL Editor**, una línea por estudiante:
 
@@ -89,7 +91,7 @@ Si subes `.env.local` por error, bórralo: el arrastre desde la web no respeta `
 
 | Quién | Dónde | Qué puede hacer |
 |---|---|---|
-| Dueño | `/admin/` | Crear, editar, publicar y eliminar noticias y libros, y ordenar los libros |
+| Dueño | `/admin/` | Crear, editar, publicar y eliminar noticias y libros, ordenar los libros, y aceptar o eliminar solicitudes de inscripción |
 | Desarrollador | Supabase y GitHub | Estudiantes, carreras, cuentas, diseño y textos |
 
 Cada cambio en `main` se publica solo. Los textos provisionales de «Nosotros» están en `index.html`; busca `provisional`.
