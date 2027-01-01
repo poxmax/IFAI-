@@ -1,0 +1,68 @@
+/* IFAI · Estilos de las funciones nuevas. Reutiliza los colores y formas del diseño original. */
+
+[hidden]{display:none!important}
+
+/* La portada arranca tras la pantalla de selección: ya no espera al telón de entrada. */
+#hero{--t:.15s}
+
+/* Pantalla de selección */
+html.sin-elegir{overflow:hidden}
+.entrada{position:fixed;inset:0;z-index:90;display:grid;place-items:center;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 1.25rem) 1.25rem calc(env(safe-area-inset-bottom,0px) + 1.25rem);
+background:radial-gradient(90% 50% at 85% 20%,rgba(31,107,255,.45),transparent 70%),radial-gradient(70% 40% at 0% 60%,rgba(31,107,255,.25),transparent 70%),var(--bg)}
+.entrada-tarjeta{width:min(100%,34rem);padding:clamp(1.4rem,5vw,2.6rem);border:1px solid rgba(100,197,255,.45);border-radius:1.1rem .15rem 1.1rem .15rem;background:linear-gradient(145deg,rgba(12,27,62,.94),rgba(3,8,23,.96) 82%);box-shadow:0 28px 90px rgba(0,0,0,.5),0 0 35px rgba(31,107,255,.19);animation:search-in .45s ease-out}
+.entrada h2{font:600 clamp(1.9rem,7vw,2.8rem)/1.05 Outfit,system-ui,sans-serif;letter-spacing:-.03em;color:#f1f6ff;outline:none}
+.entrada .info-eyebrow{margin-bottom:.9rem}
+.entrada-opciones,.entrada-form{display:grid;gap:.8rem;margin-top:1.6rem}
+.entrada-boton{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;min-height:3.55rem;padding:.55rem .72rem .55rem 1.4rem;border:1px solid var(--action-line);border-radius:1rem 1rem 1rem .28rem;color:#f7fbff;background:linear-gradient(110deg,rgba(8,24,59,.94),rgba(10,39,93,.78));box-shadow:0 10px 30px rgba(0,0,0,.25),0 0 18px rgba(31,107,255,.2),inset 0 1px rgba(255,255,255,.09);font:600 1rem Outfit,system-ui,sans-serif;text-align:left;cursor:pointer;transition:transform .24s,border-color .24s,box-shadow .28s,filter .24s}
+.entrada-boton.solid{border-color:rgba(123,211,255,.95);background:linear-gradient(112deg,#246dff 0%,#1554d8 56%,#1045b9 100%)}
+.entrada-boton i{flex:0 0 2.15rem;height:2.15rem;display:grid;place-items:center;border:1px solid rgba(222,243,255,.42);border-radius:.72rem .72rem .72rem .2rem;background:rgba(4,24,74,.34);font-style:normal}
+.entrada-boton:hover{transform:translateY(-2px);border-color:#79d4ff;box-shadow:0 15px 36px rgba(0,0,0,.28),0 0 25px rgba(56,182,255,.35)}
+.entrada-boton:active{transform:translateY(1px) scale(.985)}
+.entrada-boton:disabled{cursor:progress;filter:saturate(.6);opacity:.75;transform:none}
+.entrada-form label{color:#b6c5e0;font-size:.95rem;line-height:1.6}
+.entrada-form input{width:100%;height:3.2rem;padding:0 1rem;border:1px solid rgba(101,162,255,.38);border-radius:.55rem .1rem .55rem .1rem;color:#f4f8ff;background:rgba(2,8,23,.85);font:400 1rem Outfit,system-ui,sans-serif}
+.entrada-form input:focus{outline:2px solid rgba(90,201,255,.66);outline-offset:2px}
+.entrada-mensaje{padding:.9rem 1rem;border-left:2px solid #38b6ff;background:rgba(31,107,255,.12);color:#dbe7ff;font-size:.88rem;line-height:1.6}
+.entrada button.section-link,.libro button.section-link,.biblioteca-pie button{border-width:0 0 1px;background:none;font-family:inherit;cursor:pointer}
+.entrada button.section-link{justify-self:start}
+
+/* Biblioteca digital */
+.biblioteca-wrap,.noticias-wrap{width:min(100%,72rem)}
+.libro-acciones{display:flex;gap:1.3rem;margin-top:auto;padding-top:1.1rem}
+.service-item>.libro-acciones .section-link{font-size:.85rem}
+.libro button:disabled{opacity:.5;cursor:progress}
+.biblioteca-aviso{min-height:1.5rem;margin-top:1.2rem;color:#8edaff;font-size:.88rem}
+.biblioteca-pie{display:flex;justify-content:flex-end;margin-top:.6rem}
+.biblioteca-vacia{margin-top:1.5rem}
+
+/* Noticias */
+.noticia{min-height:0;font:inherit;text-align:left;cursor:pointer}
+.noticia:focus-visible{outline:2px solid #83dcff;outline-offset:4px}
+.noticias-lista{margin-top:1rem}
+.service-item>.noticia-imagen{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:1rem;border-radius:.5rem .1rem .5rem .1rem}
+.noticia-dialogo{margin:auto;overflow-y:auto}
+.noticia-dialogo h2{font-size:clamp(1.5rem,4.5vw,2.1rem);line-height:1.15;overflow-wrap:anywhere}
+.noticia-cuerpo img{display:block;width:100%;height:auto;margin-top:1.2rem;border-radius:.5rem .1rem .5rem .1rem}
+.noticia-cuerpo p{margin-top:1.2rem;color:#c5d2ea;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere}
+
+/* Con «Biblioteca Digital» visible, el menú necesita algo menos de margen en pantallas de ~900 px. */
+@media(min-width:900px) and (max-width:999px){header#top nav.links:has([data-solo-estudiante]:not([hidden])) a{padding-inline:.55rem}}
+
+/* Nosotros */
+.about-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:clamp(2.2rem,5vw,3.6rem)}
+.about-item{padding:1.35rem 1.4rem;border:1px solid rgba(104,160,255,.2);border-radius:.85rem .1rem .85rem .1rem;background:linear-gradient(145deg,rgba(15,34,75,.78),rgba(4,11,28,.92))}
+.about-item h3{color:#f0f5ff;font-size:1.12rem;font-weight:600}
+.about-item p{margin-top:.5rem;color:#aebdd8;font-size:.88rem;line-height:1.7}
+.about-item.provisional{border-style:dashed}
+.about-item em{display:inline-block;margin-top:.7rem;padding:.16rem .6rem;border:1px solid rgba(56,182,255,.4);border-radius:99px;color:#8bdfff;font-size:.66rem;font-style:normal;letter-spacing:.06em}
+
+@media(max-width:600px){
+ .about-grid{grid-template-columns:1fr;gap:.58rem}
+ .about-item{padding:1.05rem 1.1rem}
+ .service-item>.libro-acciones{grid-column:2/-1;padding-top:.7rem}
+ .service-item>.libro-acciones .section-link{padding:.7rem 0}
+ .service-item.noticia{display:flex;align-items:flex-start}
+ .service-item.noticia>b{margin-top:.5rem}
+ .service-item.noticia>i{align-self:flex-end}
+}
+@media(prefers-reduced-motion:reduce){.entrada-tarjeta{animation:none}.entrada-boton{transition:none}}
