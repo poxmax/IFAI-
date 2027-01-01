@@ -277,7 +277,26 @@ window.IFAI = (() => {
     }
   });
 
+  // Guarda la solicitud del formulario de carrera y devuelve el texto para el visitante.
+  // Nunca falla: WhatsApp se abre igual aunque no se pueda guardar.
+  async function solicitar(nombre, correoSolicitud, carrera) {
+    try {
+      const { ok, datos } = await pedir('/rest/v1/rpc/solicitar_inscripcion', {
+        method: 'POST',
+        keepalive: true, // termina de enviarse aunque el móvil pase a WhatsApp
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ p_nombre: nombre, p_correo: correoSolicitud, p_carrera: carrera }),
+      });
+      if (!ok || datos !== 'ok') throw new Error(ok ? datos : datos.message);
+      return 'IFAI registró tus datos.';
+    } catch (e) {
+      console.error('Solicitud:', e);
+      return 'No pudimos registrar tus datos en la página: envía el mensaje de WhatsApp para que IFAI los reciba.';
+    }
+  }
+
   const api = {
+    solicitar,
     mostrar() {}, // la asigna la navegación
     permite: id => id !== 'biblioteca' || modo === 'estudiante',
     // Traduce el hash pedido al destino permitido. Vacío = todavía no eligió.
