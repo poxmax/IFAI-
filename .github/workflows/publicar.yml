@@ -1,0 +1,49 @@
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar que no haya claves privadas en el repositorio
+        run: |
+          if grep -rIlE 'sb_secret_[A-Za-z0-9_-]{10,}|eyJ[A-Za-z0-9_-]{20,}\.eyJ[A-Za-z0-9_-]{20,}\.' --exclude-dir=.git .; then
+            echo "::error::Hay una clave privada en los archivos indicados. Retírala y cámbiala en Supabase."
+            exit 1
+          fi
+
+      - name: Preparar el sitio
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          [[ "$SUPABASE_URL" =~ ^https://[a-z0-9]+\.supabase\.co$ ]] || { echo "::error::Falta la variable SUPABASE_URL o no es válida."; exit 1; }
+          [[ "$SUPABASE_PUBLISHABLE_KEY" =~ ^sb_publishable_[A-Za-z0-9_-]+$ ]] || { echo "::error::SUPABASE_PUBLISHABLE_KEY debe ser la clave pública sb_publishable_..."; exit 1; }
+          mkdir _site
+          cp -r index.html admin assets _site/
+          printf 'window.IFAI_CONFIG={url:"%s",key:"%s"};\n' "$SUPABASE_URL" "$SUPABASE_PUBLISHABLE_KEY" > _site/assets/js/config.js
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
