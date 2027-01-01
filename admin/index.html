@@ -32,6 +32,7 @@
  <nav class="pestanas" aria-label="Apartados">
   <button type="button" data-apartado="noticias" aria-pressed="true">Administrar noticias</button>
   <button type="button" data-apartado="libros" aria-pressed="false">Administrar libros</button>
+  <button type="button" data-apartado="solicitudes" aria-pressed="false">Solicitudes <span id="solicitudes-total"></span></button>
  </nav>
  <p class="aviso general" id="aviso" role="status" aria-live="polite"></p>
 
@@ -66,13 +67,19 @@
    </form>
    <div id="libros-lista"></div>
   </section>
+
+  <section id="solicitudes" aria-label="Solicitudes de inscripción" hidden>
+   <div class="titulo"><h1>Solicitudes</h1><button class="boton" type="button" id="solicitudes-actualizar">Actualizar</button></div>
+   <p class="nota">Aceptar registra el correo como estudiante de esa carrera y le da acceso a su biblioteca.</p>
+   <div id="solicitudes-lista"></div>
+  </section>
  </main>
 </div>
 
 <dialog id="confirmar" aria-labelledby="confirmar-texto">
  <form method="dialog">
   <p id="confirmar-texto"></p>
-  <div class="acciones"><button class="boton" value="no" autofocus>Cancelar</button><button class="boton peligro" value="si">Eliminar</button></div>
+  <div class="acciones"><button class="boton" value="no" autofocus>Cancelar</button><button class="boton peligro" value="si" id="confirmar-si">Eliminar</button></div>
  </form>
 </dialog>
 
