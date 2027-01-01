@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+
+# Se genera al publicar o con scripts/probar-local.ps1
+assets/js/config.js
+
+_site/
+supabase/.temp/
