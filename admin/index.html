@@ -54,13 +54,17 @@
   </section>
 
   <section id="libros" aria-label="Administrar libros" hidden>
-   <div class="titulo"><h1>Libros</h1><button class="boton principal" type="button" id="libro-nuevo">Nuevo libro</button></div>
+   <div class="titulo"><h1>Libros</h1></div>
+   <p class="nota">Cada carrera tiene su botón «Agregar libro». Solo los estudiantes de esa carrera verán sus libros.</p>
    <form class="tarjeta" id="libro-form" hidden>
     <h2></h2>
     <label>Título<input name="title" maxlength="200" required></label>
     <label>Descripción<textarea name="description" rows="3" maxlength="2000"></textarea></label>
-    <label>Carrera<select name="career_id" required></select></label>
+    <label id="libro-carrera">Carrera<select name="career_id" required></select></label>
     <label>Archivo PDF <small>hasta 50 MB</small><input name="archivo" type="file" accept="application/pdf,.pdf"></label>
+    <p class="aviso error" id="libro-pesado" role="alert"></p>
+    <label>O enlace de Google Drive <small>para libros de más de 50 MB</small><input name="enlace" inputmode="url" autocomplete="off" maxlength="500" placeholder="https://drive.google.com/file/d/…"></label>
+    <p class="nota">En Drive: Compartir → Acceso general → «Cualquier persona con el enlace» → Copiar enlace. Si no, los estudiantes no podrán abrirlo.</p>
     <p class="nota" id="libro-archivo-nota"></p>
     <label class="casilla"><input name="published" type="checkbox"> Publicado: visible para los estudiantes de la carrera</label>
     <div class="acciones"><button class="boton principal" type="submit">Guardar</button><button class="boton" type="button" data-cancelar>Cancelar</button></div>
