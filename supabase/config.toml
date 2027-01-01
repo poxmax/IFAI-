@@ -1,0 +1,5 @@
+# Solo se usa si algún día se despliega con Supabase CLI.
+project_id = "ifai"
+
+[functions.biblioteca]
+verify_jwt = true
